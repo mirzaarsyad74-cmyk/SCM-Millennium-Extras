@@ -1,7 +1,7 @@
 {
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
-  "author": "Yareli",
+  "author": "Yareli (customized for SCM)",
   "version": "2.2.1",
   "tags": [
     "Dark",
@@ -9,10 +9,6 @@
     "Dynamic",
     "Big Picture"
   ],
-  "github": {
-    "owner": "Yareli0i",
-    "repo_name": "glass-dusk"
-  },
   "funding": {
     "kofi": "yareli0i"
   },
