@@ -1,0 +1,101 @@
+name: Build & Publish Extras Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Achievement Styles (.star)
+        working-directory: achievement-styles
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+
+      - name: Package assets and generate catalog.json
+        run: |
+          mkdir -p out
+          cp achievement-styles/dist/trophy-styles.star out/trophy-styles.star
+          (cd glass-dusk && zip -r ../out/glass-dusk.zip . -x "*.git*")
+          (cd hltb-for-millennium && zip -r ../out/hltb-for-millennium.zip . -x "*.git*")
+          python3 - <<'PY'
+          import json, hashlib, pathlib, re
+
+          out = pathlib.Path("out")
+          def sha256(p):
+              h = hashlib.sha256()
+              h.update(p.read_bytes())
+              return h.hexdigest()
+
+          gd_ver = json.loads(pathlib.Path("glass-dusk/skin.json").read_text(encoding="utf-8"))["version"]
+          hl_ver = json.loads(pathlib.Path("hltb-for-millennium/plugin.json").read_text(encoding="utf-8"))["version"]
+          as_toml = pathlib.Path("achievement-styles/millennium.toml").read_text(encoding="utf-8")
+          m = re.search(r'version\s*=\s*"([^"]+)"', as_toml)
+          as_ver = m.group(1) if m else "1.0.2"
+
+          tag = "${{ github.ref_name }}"
+          base = f"https://github.com/${{ github.repository }}/releases/download/{tag}"
+
+          catalog = {
+              "bundleVersion": tag,
+              "items": [
+                  {
+                      "id": "glass-dusk",
+                      "name": "Glass Dusk",
+                      "type": "theme",
+                      "version": gd_ver,
+                      "asset": "glass-dusk.zip",
+                      "url": f"{base}/glass-dusk.zip",
+                      "sha256": sha256(out / "glass-dusk.zip"),
+                      "author": "Yareli (customized for SCM)"
+                  },
+                  {
+                      "id": "hltb-for-millennium",
+                      "name": "HLTB for Steam",
+                      "type": "plugin",
+                      "version": hl_ver,
+                      "asset": "hltb-for-millennium.zip",
+                      "url": f"{base}/hltb-for-millennium.zip",
+                      "sha256": sha256(out / "hltb-for-millennium.zip"),
+                      "author": "Joey Doll"
+                  },
+                  {
+                      "id": "local.trophy-styles",
+                      "name": "Achievement Styles (Steam Native Xbox)",
+                      "type": "star",
+                      "version": as_ver,
+                      "asset": "trophy-styles.star",
+                      "url": f"{base}/trophy-styles.star",
+                      "sha256": sha256(out / "trophy-styles.star"),
+                      "author": "Lokalizator (customized for SCM)"
+                  }
+              ]
+          }
+          (out / "catalog.json").write_text(json.dumps(catalog, indent=2), encoding="utf-8")
+          print(json.dumps(catalog, indent=2))
+          PY
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/glass-dusk.zip
+            out/hltb-for-millennium.zip
+            out/trophy-styles.star
+            out/catalog.json
