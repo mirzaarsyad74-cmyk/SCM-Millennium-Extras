@@ -2,6 +2,45 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.6 — 2026-12-27
+
+**Settings**
+- The store and community options have a tab of their own, *Store & community*. They used to sit at the end of the *Library* tab. The names are the same, so what you chose stays chosen.
+- The *Library* and *Store & community* tabs have headers: home, game list and friends, game page; store, community.
+- In the settings window the cards end where the list of tabs above them ends, on short tabs as well.
+
+## 2.2.5 — 2026-12-27
+
+**Big Picture**
+- Moving along the games on the home is smoother, for the same reason as the library in 2.2.4: about 136 frames a second where it was 115, and the longest pause on a step is 49 ms where it was 79. A game's achievements scroll a little faster too.
+
+## 2.2.4 — 2026-12-27
+
+**Library**
+- Long lists scroll far more smoothly: the game list at about 79 frames a second where it was 26, a game's achievements at about 65 where it was 45. Since Steam's client of 16 December the theme's rules reach the client in a form the browser had to try on every element of the window, several hundred of them each time a row came in. The theme now puts them back into a form that is tried only where it fits.
+
+## 2.2.3 — 2026-12-27
+
+**Community**
+- The market answers many times faster. Some rules looked at what a block holds and then painted the pieces inside it, and at every change the browser worked out all such pieces on the page anew: 78 ms on the market's front page, 35 in its search and 54 on an item's page, where it is 5, 2 and 6 now. A profile's list of games gains the same way.
+- The market also opens with less work: about half a second of it on the front page, where it was over a second, and a third less on an item's page. The theme named the parts of the page one after another, and each name had the browser work the whole page out again.
+
+**Look**
+- *Buttons*: the bars of sections of a hub, a group and a Workshop take the shape too, as the buttons in them do.
+
+## 2.2.2 — 2026-12-27
+
+**Community**
+- The Activity page no longer stays blank and falls back to Steam's own for people with many friends (#54). It started up Steam's comments for every post of the week before it drew anything; now it is drawn within a second or two from what is there, the other days join it as they arrive, and a post's comments start up when you open or rate it.
+- *Rate up* on the Activity page leaves the page where it is, where it threw it to the bottom and loaded older days (from Discord).
+- Community pages answer changes many times faster: what makes a sheet keep to its kind of page had the browser work out the whole page's styles anew at every change. Hubs, badges, profiles, discussions, the community home and the store's search gain the most.
+
+**Store**
+- *Store: game page* (Library tab): *Steam* brings back Steam's own layout of a game's page in the theme's colours, as it was before 2.1 (from Discord).
+
+**Look**
+- *Buttons* (Look tab): *Sharper* or *Square* for Play, the tabs, the chips, the fields and the other buttons, and for the accent that lights under them (from Discord). *Corners* keeps to panels and covers.
+
 ## 2.2.1 — 2026-12-24
 
 **Community**

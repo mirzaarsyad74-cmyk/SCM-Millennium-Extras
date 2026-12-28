@@ -131,14 +131,14 @@ body .steam-hunters-achievements-page .achievement-item .achievement-extra-info 
 body .steam-hunters-achievements-page .achievement-item .achievement-extra-info .achievement-tag,
 body .steam-hunters-achievements-page .achievement-item .achievement-extra-info .obtainability {
   background: var(--gd-field, rgba(255, 255, 255, .08)) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 body .steam-hunters-achievements-page .achievement-item .achievement-extra-info .achievement-tag { color: var(--gd-ink, #eef1f8) !important; }
 
 /* its buttons: Collapse All, Clear Cache, Save Defaults, the cog */
 body .steam-hunters-achievements-page button {
   background-color: var(--gd-field, rgba(255, 255, 255, .08)) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   color: var(--gd-ink, #eef1f8) !important;
 }
 body .steam-hunters-achievements-page button:hover,
@@ -199,7 +199,7 @@ body .steam-hunters-tooltip .__TextToolTip__ { background-color: #12151f !import
 .extension-main .content .name-and-version .compatibility-pill {
   background-image: linear-gradient(rgba(16, 19, 30, .55), rgba(16, 19, 30, .55)) !important;
   border-color: transparent !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
   box-shadow: none !important;
   text-shadow: none !important;
 }
@@ -330,7 +330,7 @@ body .steam-hunters-tooltip .__TextToolTip__ { background-color: #12151f !import
 .cmdpal .cmdpal-mode {
   background: var(--cmdpal-accent) !important;
   color: var(--gd-accent-ink, #10131a) !important;
-  border-radius: 999px !important;
+  border-radius: var(--gd-r-pill, 999px) !important;
 }
 
 /* ═══════════════ Friends Panel — Steam's friends list docked beside the library ═══════════════
@@ -433,37 +433,5 @@ body[data-fp-fdock][data-fp-fdock] { --gd-fp-room: calc(var(--fp-panel-width, 30
 #friends-panel-host.fp-fdock .fp-fd-chat-back { border-radius: 8px !important; }
 #friends-panel-host.fp-fdock .fp-fd-chat-back:hover { background: var(--gd-hover) !important; }
 #friends-panel-host.fp-fdock .fp-fd-chat-back.closeButton:hover { background: #c4384a !important; }
-
-/* SUO Quick Button — Library Guide pill & PatchWiki modal tuned for Glass Dusk */
-#suo-lib-guide-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important;
-  height: 32px !important;
-  padding: 0 13px !important;
-  margin-right: 6px !important;
-  flex-shrink: 0 !important;
-  align-self: center !important;
-  position: relative !important;
-  z-index: 12 !important;
-  pointer-events: auto !important;
-  border-radius: 999px !important;
-  background: rgba(10, 12, 20, .58) !important;
-  border: 1px solid color-mix(in srgb, var(--gd-accent, #66c0f4) 55%, transparent) !important;
-  color: var(--gd-ink, #f0f6fc) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.25);
-  backdrop-filter: blur(14px) saturate(1.25);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .14) !important;
-}
-#suo-lib-guide-btn:hover {
-  background: color-mix(in srgb, var(--gd-accent, #66c0f4) 30%, rgba(10, 12, 20, .7)) !important;
-  border-color: var(--gd-accent, #66c0f4) !important;
-  color: #fff !important;
-}
-#suo-lib-guide-modal {
-  z-index: 999999 !important;
-  pointer-events: auto !important;
-}
 
 }   /* :where(:root:not(.MillenniumWindow_SteamBrowser)) */

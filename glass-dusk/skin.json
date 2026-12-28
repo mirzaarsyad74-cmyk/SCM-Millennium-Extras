@@ -2,7 +2,7 @@
   "name": "Glass Dusk",
   "description": "Smoked glass over the art of the game you have open: the client takes its accent colour from that art. Styles the library, store, menus, Big Picture and the in-game overlay.",
   "author": "Yareli (customized for SCM)",
-  "version": "2.2.1",
+  "version": "2.2.6",
   "tags": [
     "Dark",
     "Glass",
@@ -241,6 +241,30 @@
         }
       }
     },
+    "Buttons": {
+      "description": "Shape of Play, the tabs at the top, the chips, the fields and the other buttons, and of the accent that lights under them. Panels and covers follow Corners.",
+      "tab": "Look",
+      "default": "Round",
+      "values": {
+        "Round": {},
+        "Sharper": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/buttons-sharp.css"
+          }
+        },
+        "Square": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/buttons-square.css"
+          }
+        }
+      }
+    },
     "Transitions": {
       "description": "Opening another game: the accent flows from the old colour to the new one and the art behind the glass fades over. Instant changes both at once.",
       "tab": "Look",
@@ -340,6 +364,7 @@
     "Library home": {
       "description": "The theme's header (greeting, stats, Continue) or Steam's shelves only.",
       "tab": "Library",
+      "section": "Home",
       "default": "Theme",
       "values": {
         "Theme": {},
@@ -356,6 +381,7 @@
     "Library home: background": {
       "description": "With Background on Game art: behind the library home, the art of the game you played last, or plain dusk. Game pages keep their own art either way.",
       "tab": "Library",
+      "section": "Home",
       "default": "Last game's art",
       "values": {
         "Last game's art": {},
@@ -372,6 +398,7 @@
     "Home number: Games": {
       "description": "Every game in the library, installed or not.",
       "tab": "Library",
+      "section": "Home",
       "default": "yes",
       "values": {
         "yes": {},
@@ -388,6 +415,7 @@
     "Home number: Hours played": {
       "description": "Hours across the whole library.",
       "tab": "Library",
+      "section": "Home",
       "default": "yes",
       "values": {
         "yes": {},
@@ -404,6 +432,7 @@
     "Home number: Hours, 2 weeks": {
       "description": "Hours played in the last two weeks.",
       "tab": "Library",
+      "section": "Home",
       "default": "no",
       "values": {
         "no": {},
@@ -420,6 +449,7 @@
     "Home number: Unplayed": {
       "description": "Games you have never started.",
       "tab": "Library",
+      "section": "Home",
       "default": "no",
       "values": {
         "no": {},
@@ -436,6 +466,7 @@
     "Home number: Perfect games": {
       "description": "Games with every achievement unlocked.",
       "tab": "Library",
+      "section": "Home",
       "default": "no",
       "values": {
         "no": {},
@@ -452,6 +483,7 @@
     "Home number: On disk": {
       "description": "Space taken in Steam's library folders, in GB.",
       "tab": "Library",
+      "section": "Home",
       "default": "yes",
       "values": {
         "yes": {},
@@ -468,6 +500,7 @@
     "Home numbers: second line": {
       "description": "A small line under each number: installed, in how many games, average completion, drives.",
       "tab": "Library",
+      "section": "Home",
       "default": "no",
       "values": {
         "no": {},
@@ -484,6 +517,7 @@
     "Home: two weeks in colour": {
       "description": "A bar under the greeting: every game played in the last two weeks, as wide as its share of the hours and in its own colours. Point at a part to see the game and its hours; a click opens it.",
       "tab": "Library",
+      "section": "Home",
       "default": "yes",
       "values": {
         "yes": {},
@@ -500,6 +534,7 @@
     "Recently played shelf": {
       "description": "The row of recently played games under the Continue card.",
       "tab": "Library",
+      "section": "Home",
       "default": "yes",
       "values": {
         "yes": {},
@@ -516,6 +551,7 @@
     "Recently played: preview": {
       "description": "Point at a cover in the recently played row: a card with the game's screenshots, its name and hours. The store's screenshots are fetched from Steam at that moment.",
       "tab": "Library",
+      "section": "Home",
       "default": "yes",
       "values": {
         "yes": {},
@@ -532,6 +568,7 @@
     "Home games": {
       "description": "Where the Continue card and the recently played row take their games: only what is installed on this machine, or everything in the library.",
       "tab": "Library",
+      "section": "Home",
       "default": "Installed",
       "values": {
         "Installed": {},
@@ -548,6 +585,7 @@
     "Continue card: achievements": {
       "description": "Achievement progress of the game on the Continue card.",
       "tab": "Library",
+      "section": "Home",
       "default": "no",
       "values": {
         "no": {},
@@ -564,6 +602,7 @@
     "What's New shelf": {
       "description": "Steam's What's New shelf on the library home.",
       "tab": "Library",
+      "section": "Home",
       "default": "no",
       "values": {
         "no": {},
@@ -580,6 +619,7 @@
     "Add shelf button": {
       "description": "Steam's row for adding a shelf to the library home.",
       "tab": "Library",
+      "section": "Home",
       "default": "yes",
       "values": {
         "yes": {},
@@ -596,6 +636,7 @@
     "Game list side": {
       "description": "Where the game list sits.",
       "tab": "Library",
+      "section": "Game list and friends",
       "default": "Right",
       "values": {
         "Right": {},
@@ -612,6 +653,7 @@
     "Game list: hide button": {
       "description": "A button on the game list's edge, there when you point near it, puts the list away; at the window's edge the same button brings it back. Remembered between sessions.",
       "tab": "Library",
+      "section": "Game list and friends",
       "default": "no",
       "values": {
         "no": {},
@@ -628,6 +670,7 @@
     "Friends list side": {
       "description": "Where the Friends Panel plugin docks your friends list, if you use it.",
       "tab": "Library",
+      "section": "Game list and friends",
       "default": "Right",
       "values": {
         "Right": {},
@@ -644,6 +687,7 @@
     "Game page: collection tags": {
       "description": "The collections a game is in, shown at the top right of its art on the game page, as Steam does. A click opens the collection.",
       "tab": "Library",
+      "section": "Game page",
       "default": "yes",
       "values": {
         "yes": {},
@@ -660,6 +704,7 @@
     "Game page: art edge": {
       "description": "The bottom of a game's art on its page: fading into the glass, or a clean line above the bar.",
       "tab": "Library",
+      "section": "Game page",
       "default": "Fade",
       "values": {
         "Fade": {},
@@ -675,7 +720,8 @@
     },
     "Store: game list": {
       "description": "Your game list beside the store and other web pages of the main window: off, pinned there, coming out when you point at the window's edge, or a rail of your last games' covers that opens into the list.",
-      "tab": "Library",
+      "tab": "Store & community",
+      "section": "Store",
       "default": "Off",
       "values": {
         "Off": {},
@@ -707,7 +753,8 @@
     },
     "Store: front page": {
       "description": "The store's front page as the theme lays it out: a scene with one game's art, sections of covers under it, your deals and a mosaic of lists, with the rest of Steam's page a button away. Steam is Steam's own page in the theme's colours. Restart Steam after changing it.",
-      "tab": "Library",
+      "tab": "Store & community",
+      "section": "Store",
       "default": "Theme",
       "values": {
         "Theme": {},
@@ -723,7 +770,8 @@
     },
     "Store: search": {
       "description": "The store's search as a catalogue: a table with the share of good reviews, which its heads sort, and the game under the pointer beside it, or a wall of covers. Steam's filters are a button away. Steam is Steam's own page in the theme's colours. Restart Steam after changing it.",
-      "tab": "Library",
+      "tab": "Store & community",
+      "section": "Store",
       "default": "Theme",
       "values": {
         "Theme": {},
@@ -737,9 +785,27 @@
         }
       }
     },
+    "Store: game page": {
+      "description": "A game's page in the store as the theme lays it out: the game's art with its poster and logo, a wide gallery, the facts on one card, the reviews by month and the requirements beside this PC. Steam is Steam's own layout in the theme's colours. Restart Steam after changing it.",
+      "tab": "Store & community",
+      "section": "Store",
+      "default": "Theme",
+      "values": {
+        "Theme": {},
+        "Steam": {
+          "TargetCss": {
+            "affects": [
+              ".*"
+            ],
+            "src": "css/options/app-steam.css"
+          }
+        }
+      }
+    },
     "Community: activity": {
       "description": "The community's Activity page as the theme lays it out: a scene with the game most active among your friends this week, who is playing now, and the feed as mosaics by day, by game or by friend. Steam is Steam's own page. Restart Steam after changing it.",
-      "tab": "Library",
+      "tab": "Store & community",
+      "section": "Community",
       "default": "Theme",
       "values": {
         "Theme": {},
@@ -755,7 +821,8 @@
     },
     "Community: pages": {
       "description": "The community's and the profile's pages in the theme's style: home, discussions, Workshop, market, broadcasts, the games' hubs with their forums and guides, groups, profile, friends, content, badges and inventory. Steam leaves them as Steam draws them. Restart Steam after changing it.",
-      "tab": "Library",
+      "tab": "Store & community",
+      "section": "Community",
       "default": "Theme",
       "values": {
         "Theme": {
@@ -786,7 +853,8 @@
     },
     "Store: wishlist": {
       "description": "A switch over the wishlist between Steam's list and a shelf of covers. Last used opens it the way you left it; List and Shelf always open it that way; Off keeps Steam's list with no switch. Restart Steam after changing it.",
-      "tab": "Library",
+      "tab": "Store & community",
+      "section": "Store",
       "default": "Last used",
       "values": {
         "Last used": {},
@@ -909,7 +977,9 @@
       "values": {
         "Theme": {
           "TargetCss": {
-            "affects": [".*"],
+            "affects": [
+              ".*"
+            ],
             "src": "css/plugins.css"
           }
         },
