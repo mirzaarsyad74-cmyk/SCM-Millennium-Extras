@@ -2,6 +2,49 @@
 
 Versions follow [semantic versioning](https://semver.org). The repository starts at 1.2.0. The two earlier versions were built before it existed, and they are described from the development notes.
 
+## 2.2.10 — 2026-12-31
+
+**Speed**
+- Scrolling where Steam draws without the graphics card (from Discord). The blurred art behind the window was worked out anew for every frame, and is now drawn once per picture. Measured with Steam's GPU acceleration off: the covers on the library home went from 13 frames a second to about 90, the game list the same, a game's page from about 10 to about 30. With acceleration on, nothing looks or moves differently.
+
+## 2.2.9 — 2026-12-31
+
+**Plugins**
+- ProtonDB: the *Community Hub* button on the page of a game from a series no longer carries a rating. It was that of the series' hub, not of the game.
+
+## 2.2.8 — 2026-12-31
+
+**Store**
+- The prices are back in the list of a game's DLC and on the pages of curators (from Discord). They stand beside the picture there, and the theme cut them off with its corners.
+- *How long to beat* on a game's page is hidden while HLTB for Steam has no time to show, and comes back with the first one. Since about 10 December HowLongToBeat can turn the plugin away, and then every game stands there with a row of dashes.
+
+**Community**
+- Activity: the *+6* after a friend's row of games opens all of them, each with its name. By day it stands in the row as a cover of its own, and in *By friend* it does the same.
+- Inventory: *Your new items*, which Steam shows after something has come, is a pane of the theme in place of a green bar over a grey box.
+- Activity: a friend's new games are all there. Steam puts a picture to three of them and names the others in a line below, which the page did not read.
+
+**Library**
+- A game without controller support: the line through the controller crosses it again. The block had been given room at its edges, and the line had stayed where it was.
+
+**Plugins**
+- ProtonDB (unicxrn's plugin) has the theme's look. In the library its panel is one line over the play bar: the rating, the score, what it rests on, the anti-cheat. On a game's page in the store it joins the facts beside the cover, where it used to stand far below the price. In the store's lists each rated game has a small dot in its rating's colour.
+- ProtonDB Library Badges has it as well: the dots before the names in the game list and in the library's filters, and its tile in the play bar.
+- The panel with a plugin's settings: Steam's older switches, white fields and links in its own blue are in the theme's look, and a wide field or button stays inside its card.
+
+## 2.2.7 — 2026-12-29
+
+**Store**
+- A DLC's page has the new layout. Until now it kept Steam's top, because a DLC has no library art of its own. Its scene is the art of the game it belongs to, its cover is the store's wide picture, and the game it needs is named over the price. Soundtracks, software and old games without library art get the layout as well, over their page's own background or their first screenshot.
+- The reviews are back at the top of a game's page for those who use the SteamDB extension. Its row under Steam's reviews was taken for the last of them, and as it holds no verdict the poster showed none. SteamDB's rating now stands beside the reviews.
+- The buttons that extensions add beside *Community Hub* (SteamDB, PCGamingWiki, Proton) stand in one row with it.
+
+**Library**
+- A hidden achievement: *Click to reveal spoilers* covers the words under it. The two lay over each other (#55).
+
+**Community**
+- A comment field has one ring when you write in it, not one inside the other (#55). The same for the search fields.
+- *Friends in Common* has cards in the theme's look, tall enough for the third line of a friend who is in a game (#55).
+
 ## 2.2.6 — 2026-12-27
 
 **Settings**

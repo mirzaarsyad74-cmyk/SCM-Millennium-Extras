@@ -76,7 +76,11 @@
 
 /* css/shared.css styles the art layer for every window, this one included, and comes after this
    file: its z-index of -1 put the art under the ground below, where nothing of it showed, and its
-   filter left «Background art» with nothing to change. Here the main window's own rules win. */
+   filter left «Background art» with nothing to change. Here the main window's own rules win.
+   Nothing on this layer or in it may ask for a layer of its own (`translateZ(0)`, an animation
+   left on): the blur is then worked out anew for every frame the window draws, and not once.
+   Where Steam draws without the graphics card the library scrolled at 13 frames a second instead
+   of about 90 (from Discord). */
 body.DesktopUI > #gd-art {
   position: fixed;
   inset: 0;
@@ -84,7 +88,7 @@ body.DesktopUI > #gd-art {
   pointer-events: none;
   background: center / cover no-repeat;
   filter: var(--gd-art-filter, blur(60px) saturate(1.5) brightness(.46));   /* switch «Background art» */
-  transform: scale(1.25) translateZ(0);
+  transform: scale(1.25);
   will-change: opacity;
   opacity: 0;
   transition: opacity .28s ease-out;
@@ -1371,6 +1375,9 @@ body.DesktopUI,
    The room comes back, and the ribbon fits inside the slab. */
 .AppDetailsMain .Highlight.AllAchieved { padding-left: 64px !important; }
 .AppDetailsMain .ControllerSectionBody { padding: 10px; }
+/* A game without controller support has its controller struck out. The stroke is no part of the
+   block: it stands before it and is set off from the block's edge, so it moves by the same 10 px. */
+.AppDetailsMain .Stroke { top: 32px; inset-inline-start: 17px; }
 .AppDetailsMain .Highlight.AllAchieved .Ribbon {
   left: 4px !important;
   top: 50% !important;
@@ -1605,7 +1612,12 @@ body.DesktopUI,
   background: var(--gd-soft) !important;
   border-radius: var(--gd-r-md) !important;
 }
-:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenContent .RevealInstructions { background: transparent !important; }
+/* "Click to reveal spoilers" comes up over the words of a hidden one, so it covers them: the row's
+   own tone, with the sheet's ground behind it */
+:is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenContent .RevealInstructions {
+  background: linear-gradient(var(--gd-soft), var(--gd-soft)), #0d1018 !important;
+  border-radius: inherit;
+}
 :is(.AchievementsPageContainer, .VYkhSm5FPfE-) .HiddenLabel {
   background: rgba(255, 255, 255, .06) !important;
   color: var(--gd-ink-faint) !important;
@@ -2000,6 +2012,21 @@ html.gd-still #friends-panel-host.fp-fdock {
 }
 .MillenniumDesktopSidebar_Title { background: none !important; box-shadow: none !important; }
 .MillenniumDesktopSidebar_EditorHeader { box-shadow: none !important; }
+/* a plugin's settings made of Steam's own rows: its older switch, two buttons in blue and slate, and fields */
+.MillenniumDesktopSidebar[data-focused-item-type="PLUGIN"] {
+  .Field, .DialogToggleField { box-sizing: border-box; margin: 0 0 8px !important; background: var(--gd-soft) !important; border-radius: var(--gd-r-md, 12px) !important; }
+  .DialogToggleField { padding: 9px 10px 9px 20px !important; }
+  .DialogToggleField_Control { padding: 3px; background: rgba(255, 255, 255, .06) !important; border-radius: var(--gd-r-pill, 999px) !important; }
+  .DialogToggleField_Option { background: none !important; border-radius: var(--gd-r-pill, 999px) !important; color: var(--gd-ink-faint) !important; }
+  .DialogToggleField_Option.Active { background: rgba(255, 255, 255, .16) !important; color: var(--gd-ink) !important; }
+  .DialogToggleField_Option.On.Active { background: var(--gd-accent, var(--gd-house)) !important; color: var(--gd-accent-ink, #fff) !important; }
+  /* bare fields (HLTB for Steam) come in the browser's white */
+  :is(input[type="number"], input[type="text"], select):not([class]) { border: 1px solid rgba(255, 255, 255, .1); border-radius: 8px; background: #1b1f2b; color: var(--gd-ink); font: inherit; font-size: 13px; }
+  a[href] { color: var(--gd-accent, var(--gd-house)); }
+  /* a button or a field wider than the room its row leaves it stuck out of the card */
+  .DialogInput_Wrapper > input { min-width: 0; width: 100%; box-sizing: border-box; }
+  .Field button.DialogButton[style*="min-width: 0"] { width: auto !important; }
+}
 .MillenniumDesktopSidebar[data-focused-item-type="THEME"] {
   --sidebar-width: 28px;   /* how far it slides as it comes and goes */
   inset: 34px 0 0;

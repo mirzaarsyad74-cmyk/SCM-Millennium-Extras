@@ -102,6 +102,13 @@
 
   const layer = document.createElement('div');
   layer.id = 'gd-art';
+  // The fade is over: its class goes, and the old picture with it. An animation that has ended and
+  // keeps its last frame still holds a layer inside the blurred one, and the blur is then worked
+  // out anew for every frame of the window (css/steam.css, #gd-art).
+  layer.addEventListener('animationend', () => {
+    layer.classList.remove('gd-turn-a', 'gd-turn-b');
+    layer.style.removeProperty('--gd-art-was');
+  });
   const mountLayer = () => {
     if (document.body && !layer.isConnected) document.body.insertBefore(layer, document.body.firstChild);
   };
@@ -468,11 +475,14 @@
       const who = folk(head).slice(0, 1), apps = appsIn(head), q = sel => block.querySelector(sel);
       const own = q('.blotter_gamepurchase'), file = q('.blotter_workshopitempublished'), shot = q('.blotter_screenshot'), review = q('.blotter_recommendation'), status = q('.blotter_userstatus');
       if (own) {
-        const inside = q('.blotter_gamepurchase_content'), all = uniq([...apps, ...(inside ? appsIn(inside) : [])]);
+        const inside = q('.blotter_gamepurchase_content'), told = +(/\d+/.exec(wordsOf(head)) || [0])[0];
+        let all = uniq([...apps, ...(inside ? appsIn(inside) : [])]);
+        // three of many have a picture; the line under them names every one
+        if (told > all.length) all = uniq([...all, ...[...block.querySelectorAll('.blotter_gamepurchase_details')].flatMap(appsIn)]);
         // a pack of games has a name and a page, and no game of its own
         const pack = !all.length && [...head.querySelectorAll('a')].find(a => /steampowered\.com/.test(a.href));
         if (pack) { const id = 'pack:' + pack.href, pic = inside && inside.querySelector('img'); games.set(id, bare(id, clean(pack.textContent), pack.href, pic ? pic.src : '')); all.push(id); }
-        return all.length ? [{ k: 'own', who, apps: all, n: Math.max(all.length, +(/\d+/.exec(wordsOf(head)) || [0])[0]), block }] : [{ k: 'other', who, apps, said: head, block }];
+        return all.length ? [{ k: 'own', who, apps: all, n: Math.max(all.length, told), block }] : [{ k: 'other', who, apps, said: head, block }];
       }
       if (file) {
         const fav = !apps.length, name = q('.blotter_workshopitem_title') || q('.dynamiclink_name'), pic = q('.blotter_workshopitem_preview img') || q('.dynamiclink_preview');
@@ -663,6 +673,16 @@
     const when = ts => (ago(ts) < 2 && ago(ts) >= 0 ? relative(ago(ts)) : day(ts, { day: 'numeric', month: 'short' }));
     const by = (p, text, tail) => `<div class="gd-ac-by">${face(p, 30)}<span>${nameOf(p)} ${text}</span>${tail || ''}</div>`;
 
+    // The games a row has no room for are a press away (`spread`). The button names them in its
+    // title, and `rows` keeps the row whole: whose it is, what is said of it, its games, and how
+    // many more there are that Steam counts and does not name.
+    const rows = new Map();
+    const others = (key, p, text, list, from, left) => {
+      const names = list.slice(from).map(x => G(x.id).name).join(', ');
+      rows.set(key, { p, text, list, lost: left - (list.length - from) });
+      return `<button class="gd-ac-over" data-games="${esc(key)}" aria-haspopup="dialog" title="${esc(names)}" aria-label="${esc(`+${left}: ${names}`)}">+${left}</button>`;
+    };
+
     // ── the tiles ──
     const ORDER = ['wish', 'own', 'play', 'ach'];
     const SAYS = { own: 'dOwn', play: 'dPlay', wish: 'dWish' };
@@ -697,8 +717,11 @@
     const veil = e => (e.veil ? `<span class="gd-ac-veil">${esc(T[e.veil])}</span>` : '');
     const DRAW = {
       many: t => {
-        const own = t.e.k === 'own', n = Math.max(t.e.n || 0, t.e.apps.length), shown = t.e.apps.slice(0, own ? 5 : 6), left = n - shown.length;
-        return `<article class="gd-ac-tile gd-many"><div class="gd-ac-covers">${shown.map(id => cover(G(id))).join('')}${left > 0 ? `<u>+${left}</u>` : ''}</div>${by(t.p, esc(count(own ? 'ownMany' : 'wishMany', n)), own ? acts(t.e) : '')}</article>`;
+        const own = t.e.k === 'own', all = t.e.apps, n = Math.max(t.e.n || 0, all.length), says = esc(count(own ? 'ownMany' : 'wishMany', n));
+        // a single game more takes the place its "+1" would
+        const most = own ? 5 : 6, shown = all.slice(0, n === most + 1 ? n : most), left = n - shown.length;
+        const more = left < 1 ? '' : all.length > shown.length ? others('e' + t.e.i, t.p, says, all.map(id => ({ id })), shown.length, left) : `<u class="gd-ac-over">+${left}</u>`;
+        return `<article class="gd-ac-tile gd-many"><div class="gd-ac-covers">${shown.map(id => cover(G(id))).join('')}${more}</div>${by(t.p, says, own ? acts(t.e) : '')}</article>`;
       },
       pal: t => `<article class="gd-ac-tile gd-pal"><h5>${esc(T.pal)}</h5>${t.rows.map(r => `<div>${faces(r, 30, 4)}<span>${and(r.map(nameOf))}</span></div>`).join('')}</article>`,
       game: t => {
@@ -809,9 +832,10 @@
       return men.map(m => {
         const have = new Set(), ach = m.l.flatMap(x => x.ach).filter(a => !have.has(a.pic) && have.add(a.pic)), best = ach.length ? rarest(ach)[0] : null, n = k => uniq(m.l.filter(x => x.k === k).map(x => x.g.id)).length;
         const sum = [n('own') && count('nOwn', n('own')), ach.length && count('nAch', ach.length), n('wish') && count('nWish', n('wish'))].filter(Boolean);
-        const order = m.games.map(l => ({ g: l[0].g, ks: uniq(l.map(x => x.k)).sort((a, b) => rank[a] - rank[b]), ach: new Set(l.flatMap(x => x.ach).map(a => a.pic)).size })).sort((a, b) => rank[a.ks[0]] - rank[b.ks[0]]);
+        const order = m.games.map(l => ({ g: l[0].g, ks: uniq(l.map(x => x.k)).sort((a, b) => rank[a] - rank[b]), ach: new Set(l.flatMap(x => x.ach).map(a => a.pic)).size })).sort((a, b) => rank[a.ks[0]] - rank[b.ks[0]])
+          .map(r => ({ id: r.g.id, mark: r.ks.filter(k => ICONS[k]).map(k => icon(k) + (k === 'ach' ? `<span>${r.ach}</span>` : '')).join('') + (r.ks.length < 2 && !r.ach ? esc(T[sign[r.ks[0]]] || '') : '') }));
         const most = order.length > 17 ? 16 : 17;
-        return `<section class="gd-ac-man"><div class="gd-ac-who">${face(m.p, 72)}<h3>${nameOf(m.p)}</h3><p>${sum.map(esc).join('<br>')}</p></div><div class="gd-ac-games">${order.slice(0, most).map(r => `<div>${cover(r.g)}<small>${r.ks.filter(k => ICONS[k]).map(k => icon(k) + (k === 'ach' ? `<span>${r.ach}</span>` : '')).join('')}${r.ks.length < 2 && !r.ach ? esc(T[sign[r.ks[0]]] || '') : ''}</small></div>`).join('')}${order.length > most ? `<div class="gd-ac-over">+${order.length - most}</div>` : ''}</div>` +
+        return `<section class="gd-ac-man"><div class="gd-ac-who">${face(m.p, 72)}<h3>${nameOf(m.p)}</h3><p>${sum.map(esc).join('<br>')}</p></div><div class="gd-ac-games">${order.slice(0, most).map(r => `<div>${cover(G(r.id))}<small>${r.mark}</small></div>`).join('')}${order.length > most ? others('p' + m.p.key, m.p, sum.map(esc).join(' · '), order, most, order.length - most) : ''}</div>` +
           (best ? `<div class="gd-ac-best"><small>${esc(best.p != null && best.p < 20 ? T.rarest : T.some)}</small>${best.p != null && best.p < 20 ? `<div>${awards([best], 1, 56)}<span><b>${esc(best.name)}</b><small>${esc(fill(T.of, { p: pct(best.p) }))}</small></span></div>` : awards(ach, 4, 48)}</div>` : '') + '</section>';
       }).join('');
     };
@@ -974,40 +998,53 @@
       row.hidden = !row.children.length;
     };
 
-    // ── a block of Steam's, over the page ──
+    // ── a sheet over the page: a block of Steam's, or all the games of a row ──
+    // `back` finds who takes the focus again if `from` has been drawn anew; `leave` is run first.
     let sheet = null;
     const shut = () => {
       if (!sheet) return;
-      const { over, seat, e, from } = sheet;
+      const { over, from, back, leave } = sheet;
       sheet = null;
-      seat.replaceWith(e.block);
+      if (leave) leave();
       over.remove();
-      recount(box.querySelectorAll(`.gd-ac-acts[data-ev="${e.i}"]`));
-      const back = from && from.isConnected ? from : box.querySelector(`.gd-ac-acts[data-ev="${e.i}"] [data-do="${from ? from.dataset.do : ''}"]`);
-      if (back) back.focus({ preventScroll: true });
+      const to = from && from.isConnected ? from : box.querySelector(back);
+      if (to) to.focus({ preventScroll: true });
       again();
+    };
+    const lay = (name, from, back, leave) => {
+      const over = document.createElement('div');
+      over.className = 'gd-ac-sheet';
+      over.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(name)}" tabindex="-1"><button class="gd-ac-shut" aria-label="${esc(T.close)}" title="${esc(T.close)}">${icon('shut')}</button></div>`;
+      box.append(over);
+      sheet = { over, from, back, leave };
+      over.addEventListener('click', ev => { if (ev.target === over || ev.target.closest('.gd-ac-shut')) shut(); });
+      over.addEventListener('keydown', ev => {
+        if (ev.key !== 'Tab') return;
+        const all = [...over.querySelectorAll('a[href], button, textarea, input, [tabindex="0"]')].filter(x => x.offsetParent && x.tabIndex >= 0), a = document.activeElement;
+        const last = all[all.length - 1];
+        if (ev.shiftKey && (a === all[0] || a === over.firstElementChild)) { ev.preventDefault(); last.focus(); } else if (!ev.shiftKey && a === last) { ev.preventDefault(); all[0].focus(); }
+      });
+      return over.firstElementChild;
     };
     const open = (e, from, talk) => {
       if (!e || !e.block || sheet) return;
       wake(e.block);
-      const over = document.createElement('div'), seat = document.createComment('gd');
-      over.className = 'gd-ac-sheet';
-      over.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc((e.who[0] || {}).name || T.open)}" tabindex="-1"><button class="gd-ac-shut" aria-label="${esc(T.close)}" title="${esc(T.close)}">${icon('shut')}</button></div>`;
+      const seat = document.createComment('gd'), its = `.gd-ac-acts[data-ev="${e.i}"]`;
       e.block.replaceWith(seat);
-      over.firstElementChild.append(e.block);
-      box.append(over);
-      sheet = { over, seat, e, from };
-      over.addEventListener('click', ev => { if (ev.target === over || ev.target.closest('.gd-ac-shut')) shut(); });
-      over.addEventListener('keydown', ev => {
-        if (ev.key !== 'Tab') return;
-        const all = [...over.querySelectorAll('a[href], button, textarea, input, [tabindex="0"]')].filter(x => x.offsetParent), a = document.activeElement;
-        const last = all[all.length - 1];
-        if (ev.shiftKey && (a === all[0] || a === over.firstElementChild)) { ev.preventDefault(); last.focus(); } else if (!ev.shiftKey && a === last) { ev.preventDefault(); all[0].focus(); }
-      });
+      const card = lay((e.who[0] || {}).name || T.open, from, `${its} [data-do="${from ? from.dataset.do : ''}"]`, () => { seat.replaceWith(e.block); recount(box.querySelectorAll(its)); });
+      card.append(e.block);
       // a strip of screenshots measures itself; it was folded away until now
       try { window.$J(e.block).find('.highlight_strip_scroll').each(function () { const s = window.$J(this).data('slider'); if (s) s.UpdateRanges(); }); } catch (x) { /* it stays as it was */ }
       const field = talk && e.block.querySelector('textarea.commentthread_textarea');
-      (field || over.firstElementChild).focus({ preventScroll: true });
+      (field || card).focus({ preventScroll: true });
+    };
+    const spread = (key, from) => {
+      const r = rows.get(key);
+      if (!r || sheet) return;
+      const one = x => { const g = G(x.id); return `<div>${cover(g)}${x.mark ? `<small>${x.mark}</small>` : ''}<a href="${link(g)}" tabindex="-1" aria-hidden="true">${esc(g.name)}</a></div>`; };
+      const card = lay(r.p.name, from, `[data-games="${CSS.escape(key)}"]`);
+      card.insertAdjacentHTML('beforeend', by(r.p, r.text) + `<div class="gd-ac-games">${r.list.map(one).join('')}${r.lost > 0 ? `<u class="gd-ac-over">+${r.lost}</u>` : ''}</div>`);
+      card.focus({ preventScroll: true });
     };
 
     // Steam's list changes by itself: a status was posted or taken back, a rating or a comment has
@@ -1069,6 +1106,7 @@
           const steams = e.block.querySelector('[id^="vote_up_"], [id^="RecommendationVoteUpBtn"]');
           if (steams && b.getAttribute('aria-pressed') !== 'true') { wake(e.block); pause(0).then(() => steams.click()); }
         } else if (b.dataset.do) open(e, b, b.dataset.do === 'talk');
+        else if (b.dataset.games) spread(b.dataset.games, b);
         else if (b.dataset.app) { const r = scenes.find(x => x.g.id === b.dataset.app); if (r && r.g.id !== shown) show(r); }
         else if (b.dataset.kind != null) { only = b.dataset.kind; dry = 0; draw(); near(); const k = q(`.gd-ac-kinds [data-kind="${only}"]`); if (k) k.focus({ preventScroll: true }); }
         else if (b.dataset.view) { view = b.dataset.view; dry = 0; try { localStorage.setItem('gd-activity-view', view); } catch (x) { /* not kept */ } draw(); near(); }
@@ -1274,25 +1312,32 @@
   // and a half, the plain addresses stand; an answer that comes later is kept for the next visit.
   const storeAssets = id => {
     const dir = `https://shared.steamstatic.com/store_item_assets/steam/apps/${id}/`;
-    const plain = { hero: dir + 'library_hero.jpg', logo: dir + 'logo.png', capsule: dir + 'library_600x900_2x.jpg', header: dir + 'header.jpg' };
+    const plain = { hero: dir + 'library_hero.jpg', logo: dir + 'logo.png', capsule: dir + 'library_600x900_2x.jpg', header: dir + 'header.jpg', wide: dir + 'capsule_616x353.jpg', parent: 0 };
     const key = 'gd-assets-' + id;
     try {
       const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
-      if (kept && kept.hero) return Promise.resolve(kept);
+      if (kept && kept.hero && 'parent' in kept) return Promise.resolve(kept);
     } catch (e) { /* asked anew */ }
-    const input = { ids: [{ appid: +id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
+    const input = { ids: [{ appid: +id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true, include_screenshots: true } };
     const url = 'https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=' + encodeURIComponent(JSON.stringify(input));
     const get = () => fetch(url).then(r => { if (!r.ok) throw new Error('GetItems ' + r.status); return r.json(); });
     const ask = get()
       .catch(() => new Promise(res => setTimeout(res, 400)).then(get))
       .then(j => {
-        const a = j.response.store_items[0].assets;
+        const item = j.response.store_items[0], a = item.assets;
         const at = n => n ? 'https://shared.steamstatic.com/store_item_assets/' + a.asset_url_format.replace('${FILENAME}', n) : '';
+        const shot = ((item.screenshots || {}).all_ages_screenshots || [])[0];
         const got = {
           hero: at(a.library_hero) || plain.hero,
           logo: at(a.library_logo) || plain.logo,
           capsule: at(a.library_capsule_2x || a.library_capsule) || plain.capsule,
           header: at(a.header) || plain.header,
+          // for what has no library pictures (a DLC, a soundtrack): the store's wide picture of
+          // it, its page's background, its first screenshot, and the game it belongs to
+          wide: at(a.main_capsule) || plain.wide,
+          back: at(a.raw_page_background),
+          shot: shot ? 'https://shared.steamstatic.com/store_item_assets/' + shot.filename : '',
+          parent: (item.related_items || {}).parent_appid || 0,
           stamp: a.last_modified || 0,
         };
         try { sessionStorage.setItem(key, JSON.stringify(got)); } catch (e) { /* not kept */ }
@@ -3167,7 +3212,7 @@
          price that comes up once Steam's own price has scrolled away. Both are built once that
          sheet has loaded; the bar is taken down on any other page. */
       const gamePage = (() => {
-        let poster = null, bar = null, watch = null, held = null, waiting = null, galRow = null, galWatch = null;
+        let poster = null, facts = null, bar = null, watch = null, held = null, waiting = null, galRow = null, galWatch = null;
         const el = (tag, cls, words) => { const e = document.createElement(tag); if (cls) e.className = cls; if (words) e.textContent = words; return e; };
         // the box to buy (or play) the game from: the first that is not a demo's, in the poster
         // once it has moved there. A free game's box (Play Game) stands bare, with no wrapper.
@@ -3186,7 +3231,7 @@
         // them back there at once if they are moved (measured: back within 40 ms, every time). So
         // the title row moves whole, and the sheet sets what is in it where it belongs: the
         // breadcrumbs and Community Hub on top, the times among the facts.
-        // It waits for the game's art (html.gd-app-art): a game without any keeps Steam's top.
+        // It waits for the art of the scene (html.gd-app-art): a page without any keeps Steam's top.
         const buildPoster = () => {
           const title = document.querySelector('.page_title_area');
           const glance = document.querySelector('#game_highlights .glance_ctn');
@@ -3203,10 +3248,12 @@
           info.append(mark);
           const about = glance.querySelector('.game_description_snippet');
           if (about) info.append(about);
-          const facts = el('div', 'gd-facts');
+          facts = el('div', 'gd-facts');
           const fact = (name, value) => { const f = el('div', 'gd-fact'); f.append(el('small', '', name), value); facts.append(f); };
-          // the reviews over all time (Steam's second row; the first is the last thirty days)
-          const rows = glance.querySelectorAll('#userReviews .user_reviews_summary_row');
+          // the reviews over all time: the last of Steam's rows (the first is the last thirty
+          // days). SteamDB's extension puts a row of its own under them, with no verdict in it:
+          // taken for the last one, it left the poster without reviews.
+          const rows = [...glance.querySelectorAll('#userReviews .user_reviews_summary_row')].filter(r => r.querySelector('.game_review_summary'));
           const rv = rows[rows.length - 1];
           const verdict = rv && rv.querySelector('.game_review_summary');
           if (verdict) {
@@ -3229,9 +3276,32 @@
           if (facts.children.length) info.append(facts);
           const tags = glance.querySelector('.glance_tags_ctn');
           if (tags) info.append(tags);
+          // a DLC: the game it needs, in Steam's words and with Steam's link, over the price; the
+          // notice that says the same over the purchase boxes goes (html.gd-app-needs)
+          const needs = glance.querySelector('.glance_details');
+          if (needs && needs.querySelector('a[href*="/app/"]')) {
+            info.append(needs);
+            root.classList.add('gd-app-needs');
+          }
           const box = buyBox();
           if (box) info.append(box.closest('.game_area_purchase_game_wrapper') || box);
           root.classList.add('gd-app-poster');
+        };
+        // SteamDB's extension adds its rating to Steam's panel a moment after the page has loaded.
+        // The poster has taken the panel's place, so the rating joins the facts, after the reviews.
+        const addRating = () => {
+          if (!facts || facts.querySelector('.steamdb_rating')) return;
+          const mark = document.querySelector('#userReviews .steamdb_rating');
+          const row = mark && mark.closest('.user_reviews_summary_row');
+          if (!row) return;
+          const f = el('div', 'gd-fact'), a = el('a');
+          a.href = row.href || '#app_reviews_hash';
+          a.append(mark.cloneNode(true));
+          f.append(el('small', '', label(row.querySelector('.subtitle'))), a);
+          const first = facts.firstElementChild;
+          if (first && first.querySelector('.game_review_summary')) first.after(f);
+          else facts.prepend(f);
+          if (!facts.isConnected) poster.querySelector('.gd-info').append(facts);
         };
         // The gallery under the poster, as one wide frame (css/store/app.css). Steam draws it under
         // hashed class names that change with its updates, so its pieces are found by what they are
@@ -3321,7 +3391,7 @@
               waiting.observe(root, { attributes: true, attributeFilter: ['class'] });
             }
           }
-          if (poster) markGallery();
+          if (poster) { addRating(); markGallery(); }
           if (bar && !(held && held.isConnected && held === buyBox())) dropBar();
           if (!bar) buildBar();
         };
@@ -4041,6 +4111,22 @@
         else { gamePage.stop(); gameParts.stop(); }
         fitFooter();
       };
+      // HLTB for Steam writes "Loading..." first and its three times with the answer: dashes where
+      // it has none, as for most DLC, and for every game while the site turns the plugin away. A
+      // row of nothing but dashes goes, and comes back with the first time in it. Looked at on
+      // every change, not with the rest, so the dashes are never painted.
+      const hideDashes = () => {
+        const times = document.getElementById('hltb-store-data');
+        const cells = times ? [...times.querySelectorAll('.hltb-store-row span')] : [];
+        if (times) times.toggleAttribute('data-gd-none', !!cells.length && !cells.some(e => /\d/.test(e.textContent)));
+      };
+      // ProtonDB's panel comes over the purchase boxes, which on a page with a poster is far below
+      // the price. There it joins the facts, after HLTB for Steam's times (css/store/app.css). The
+      // plugin finds its panel by its id wherever it stands, and a new one is moved the same way.
+      const takeProton = () => {
+        const info = document.querySelector('.gd-info'), panel = info && document.getElementById('protondb-badge');
+        if (panel && panel.parentElement !== info) info.append(panel);
+      };
       // at most four times a second while the page keeps changing, and once more after it settles
       const soon = () => {
         if (queued) return;
@@ -4050,7 +4136,7 @@
       // Until the store menu strip is there, it is looked for on every change, at once, and not
       // with the rest a quarter of a second later: its look waits for its mark, and in between
       // Steam's blue band and buttons showed (#36).
-      new MutationObserver(() => { if (!stripSeen) takeStrips(); soon(); }).observe(root, { childList: true, subtree: true });
+      new MutationObserver(() => { if (!stripSeen) takeStrips(); hideDashes(); takeProton(); soon(); }).observe(root, { childList: true, subtree: true });
       addEventListener('popstate', soon);
       addEventListener('load', soon);   // webkit.css may be listed only now, and with it the folder
     }
@@ -4096,24 +4182,51 @@
           root.style.removeProperty('--gd-accent-ink');
         }
       };
+      const tint = url => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const picked = accentFrom(img);
+          if (picked) { own = [picked.accent, picked.ink]; wear(); }
+        };
+        img.src = url;
+      };
       // asked at once when the game has no logo kept at all, not after the store's answer
       const early = keptLogo(appid, 0) ? null : askLogo(appid);
       storeAssets(appid).then(art => {
         if (art.hero !== plainHero) root.style.setProperty('--gd-art', `url("${art.hero}")`);
-        // css/store/app.css draws the scene and the poster only over art that is there: a game
-        // with none of its own (most DLC) keeps Steam's top. The cover and the logo come in once
-        // they have loaded; a logo that does not load leaves the plain one to try.
-        const hero = new Image();
-        hero.onload = () => { if (!plainApp()) root.classList.add('gd-app-art'); };
-        hero.onerror = () => root.classList.add('gd-app-bare');
-        hero.src = art.hero;
-        const cover = new Image();
-        cover.onload = () => {
-          if (plainApp()) return;
-          root.style.setProperty('--gd-app-capsule', `url("${art.capsule}")`);
+        // css/store/app.css draws the scene and the poster only over art that is there. A DLC has
+        // no library pictures, nor have soundtracks and some old games: their scene is the art of
+        // the game they belong to, else their page's own background or their first screenshot, and
+        // their cover is the store's wide picture (gd-app-wide). With none of these the page keeps
+        // Steam's top. The cover and the logo come in once they have loaded; a logo that does not
+        // load leaves the plain one to try.
+        const there = url => new Promise(res => {
+          if (!url) { res(''); return; }
+          const pic = new Image();
+          pic.onload = () => res(url);
+          pic.onerror = () => res('');
+          pic.src = url;
+        });
+        (async () => {
+          let scene = await there(art.hero);
+          if (!scene) {
+            const game = art.parent ? await storeAssets(String(art.parent)) : null;
+            scene = await there(game && game.hero) || await there(art.back) || await there(art.shot);
+            if (!scene) { root.classList.add('gd-app-bare'); return; }
+            root.style.setProperty('--gd-art', `url("${scene}")`);
+            tint(scene);
+          }
+          if (!plainApp()) root.classList.add('gd-app-art');
+        })();
+        (async () => {
+          // portrait.png is no cover: Steam makes one of the wide picture and a blur above and below
+          const tall = /\/portrait\.png/.test(art.capsule) ? '' : await there(art.capsule), pic = tall || await there(art.wide) || await there(art.header);
+          if (!pic || plainApp()) return;
+          root.style.setProperty('--gd-app-capsule', `url("${pic}")`);
+          root.classList.toggle('gd-app-wide', !tall);
           root.classList.add('gd-app-cover');
-        };
-        cover.src = art.capsule;
+        })();
         // read with CORS first, to be cut and for the glow (see `shaped`); a picture that will
         // not come that way is asked for once more as a plain one
         const showLogo = (url, plain) => {
@@ -4144,13 +4257,7 @@
             showLogo(url || art.logo);
           });
         }
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          const picked = accentFrom(img);
-          if (picked) { own = [picked.accent, picked.ink]; wear(); }
-        };
-        img.src = art.hero;
+        tint(art.hero);
       });
       addEventListener('popstate', wear);
       try { window.navigation.addEventListener('navigatesuccess', wear); } catch (e) { /* popstate alone */ }
